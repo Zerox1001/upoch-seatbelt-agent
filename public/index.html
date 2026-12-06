@@ -829,20 +829,16 @@
         el.innerHTML = `
           <table class="hist-table">
             <thead>
-              <tr><th>Seq</th><th>Kind</th><th>Note / Memo</th><th>Tx / Hash</th></tr>
+              <tr><th>Seq</th><th>Role</th><th>Checkpoint ID</th><th>Timestamp (UTC)</th></tr>
             </thead>
             <tbody>
               ${hist
                 .map((h) => {
                   const seq = h.sequence ?? "?";
-                  const kind = h.kind ?? h.checkpointType ?? "—";
-                  const note = h.note ?? h.memo ?? "—";
-                  const hash = h.transactionHash ?? h.hash ?? "—";
-                  const link =
-                    typeof hash === "string" && hash.startsWith("0x") && hash.length === 66
-                      ? `<a style="color:#93c5fd" href="https://robinhoodchain.blockscout.com/tx/${hash}" target="_blank" rel="noreferrer">${short(hash, 10, 8)}</a>`
-                      : short(String(hash), 12, 8);
-                  return `<tr><td>#${seq}</td><td>${kind}</td><td>${note}</td><td>${link}</td></tr>`;
+                  const role = h.head ? "HEAD" : `parent #${h.parentSequence ?? "root"}`;
+                  const cid = h.checkpointId ?? h.transactionHash ?? h.hash ?? "—";
+                  const ts = h.time ? String(h.time).replace("T", " ").replace(".000Z", " UTC") : "—";
+                  return `<tr><td>#${seq}</td><td>${role}</td><td>${short(String(cid), 14, 10)}</td><td>${ts}</td></tr>`;
                 })
                 .join("")}
             </tbody>
@@ -877,9 +873,15 @@
           $("policyTag").textContent = "Fail-closed active";
           $("policyTag").className = "tag cobalt";
           $("ruleRecipients").textContent = rc.allowedRecipients.map((a) => short(a, 8, 6)).join(", ");
+          const fmtWei = (v) => {
+            if (!v) return "?";
+            const s = String(v);
+            if (/^\d{10,}$/.test(s)) return `${Number(s) / 1e18} ETH`;
+            return s;
+          };
           const nat = rc.limits?.native;
           $("ruleLimits").textContent = nat
-            ? `${nat.perAction ?? "?"} / tx · ${nat.perDay ?? "?"} / day`
+            ? `${fmtWei(nat.perAction)} / tx · ${fmtWei(nat.perDay)} / day`
             : "Per-token limits set";
           $("ruleTypes").textContent = rc.allowedOperationTypes?.join(", ") || "transfer";
         } else {
@@ -949,6 +951,8 @@
             }
             if (p.txHash && p.explorerUrl) {
               html += `<div>Tx: <a href="${p.explorerUrl}" target="_blank" rel="noreferrer">${short(p.txHash, 10, 8)}</a></div>`;
+            } else if (r.mode === "live-mainnet") {
+              html += `<div>Anchored on Robinhood Chain</div>`;
             } else {
               html += `<div>Mode: Simulation preview</div>`;
             }

@@ -59,29 +59,34 @@ export interface SeatbeltRunResult {
 }
 
 function extractTxHash(obj: Record<string, unknown>): string | undefined {
-  for (const key of ["transactionHash", "txHash", "hash", "commitTx", "tx"]) {
+  for (const key of ["transactionHash", "txHash", "hash", "commitTx", "tx", "refusalTx", "rollbackTx"]) {
     const val = obj[key];
     if (typeof val === "string" && /^0x[0-9a-fA-F]{64}$/.test(val)) {
       return val;
     }
   }
-  if (obj.checkpoint && typeof obj.checkpoint === "object") {
-    return extractTxHash(obj.checkpoint as Record<string, unknown>);
-  }
-  if (obj.receipt && typeof obj.receipt === "object") {
-    return extractTxHash(obj.receipt as Record<string, unknown>);
+  for (const nestedKey of ["checkpoint", "receipt", "refusal", "refusalCheckpoint", "rollback", "result"]) {
+    const sub = obj[nestedKey];
+    if (sub && typeof sub === "object") {
+      const found = extractTxHash(sub as Record<string, unknown>);
+      if (found) return found;
+    }
   }
   return undefined;
 }
 
 function extractSequence(obj: Record<string, unknown>): number | undefined {
-  for (const key of ["sequence", "headSequence", "checkpointSequence"]) {
+  for (const key of ["sequence", "headSequence", "checkpointSequence", "newSequence"]) {
     const val = obj[key];
     if (typeof val === "number" && Number.isInteger(val)) return val;
     if (typeof val === "string" && /^\d+$/.test(val)) return Number(val);
   }
-  if (obj.checkpoint && typeof obj.checkpoint === "object") {
-    return extractSequence(obj.checkpoint as Record<string, unknown>);
+  for (const nestedKey of ["checkpoint", "refusal", "refusalCheckpoint", "rollback", "result"]) {
+    const sub = obj[nestedKey];
+    if (sub && typeof sub === "object") {
+      const found = extractSequence(sub as Record<string, unknown>);
+      if (found) return found;
+    }
   }
   return undefined;
 }

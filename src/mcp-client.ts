@@ -19,7 +19,8 @@ export interface McpToolResponse {
 export class UpochMcpClient {
   private client: Client;
   private transport: StdioClientTransport;
-  private connected = false;
+  private connectPromise: Promise<void> | null = null;
+  private closed = false;
 
   constructor(options?: { upochHome?: string }) {
     const env: Record<string, string> = {};
@@ -44,14 +45,19 @@ export class UpochMcpClient {
   }
 
   async connect(): Promise<void> {
-    if (this.connected) return;
-    await this.client.connect(this.transport);
-    this.connected = true;
+    if (this.closed) {
+      throw new Error("MCP client has been closed.");
+    }
+    if (!this.connectPromise) {
+      this.connectPromise = this.client.connect(this.transport);
+    }
+    await this.connectPromise;
   }
 
   async close(): Promise<void> {
-    if (!this.connected) return;
-    this.connected = false;
+    if (!this.connectPromise || this.closed) return;
+    this.closed = true;
+    await this.connectPromise.catch(() => {});
     await this.client.close().catch(() => {});
   }
 
