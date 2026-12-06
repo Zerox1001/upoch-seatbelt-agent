@@ -1,0 +1,28 @@
+{
+  "name": "upoch-seatbelt-agent",
+  "version": "1.0.0",
+  "description": "Prompt-injection seatbelt for an autonomous Robinhood Chain AI agent guarded by @upoch/guard MCP (verifiable checkpoints, Risk Check blocking, trigger forensics, and on-chain rollback).",
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "tsc",
+    "demo": "tsx src/cli.ts",
+    "ui": "tsx src/server.ts",
+    "test": "tsx --test test/*.test.ts"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.25.0",
+    "@upoch/guard": "^0.7.1",
+    "dotenv": "^16.4.7",
+    "viem": "^2.23.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.3"
+  },
+  "engines": {
+    "node": ">=24.0.0"
+  }
+}

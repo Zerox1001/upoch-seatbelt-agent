@@ -1,0 +1,984 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Upoch Seatbelt — Agent Flight Recorder</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --paper: #f3f2ed;
+        --panel: #ffffff;
+        --panel-alt: #ebe9e1;
+        --console: #13161b;
+        --console-border: #272c36;
+        --ink: #111318;
+        --muted: #585f6d;
+        --rule: #dad7cd;
+        --rule-strong: #c2beb2;
+        --cobalt: #1d4ed8;
+        --cobalt-hover: #1e40af;
+        --cobalt-soft: #eff6ff;
+        --cobalt-border: #bfdbfe;
+        --red: #d92d20;
+        --red-soft: #fef3f2;
+        --red-border: #fecdca;
+        --amber: #b45309;
+        --amber-soft: #fef5e7;
+        --amber-border: #f5d08a;
+        --sans: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        background: var(--paper);
+        color: var(--ink);
+        font-family: var(--sans);
+        line-height: 1.48;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      a {
+        color: var(--cobalt);
+        text-decoration: none;
+      }
+
+      a:hover {
+        text-decoration: underline;
+      }
+
+      /* Top instrumentation bar */
+      .ribbon {
+        background: var(--console);
+        color: #f3f4f6;
+        border-bottom: 3px solid var(--cobalt);
+      }
+
+      .ribbon-inner {
+        max-width: 1280px;
+        margin: 0 auto;
+        padding: 14px 24px;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+      }
+
+      .id-group {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .shield-mark {
+        width: 36px;
+        height: 36px;
+        border-radius: 6px;
+        background: var(--cobalt);
+        color: #ffffff;
+        display: grid;
+        place-items: center;
+        font-family: var(--mono);
+        font-weight: 600;
+        font-size: 13px;
+        letter-spacing: -0.02em;
+      }
+
+      .brand-h1 {
+        margin: 0;
+        font-size: 16px;
+        font-weight: 700;
+        letter-spacing: -0.01em;
+      }
+
+      .brand-meta {
+        margin: 2px 0 0;
+        font-size: 12px;
+        color: #9ca3af;
+      }
+
+      .telemetry-strip {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 18px;
+        align-items: center;
+      }
+
+      .tel-item {
+        display: flex;
+        flex-direction: column;
+      }
+
+      .tel-label {
+        font-size: 10.5px;
+        color: #9ca3af;
+      }
+
+      .tel-val {
+        font-family: var(--mono);
+        font-size: 12.5px;
+        font-weight: 500;
+        color: #f9fafb;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .verified-link {
+        padding: 6px 12px;
+        border-radius: 6px;
+        background: rgba(29, 78, 216, 0.25);
+        border: 1px solid rgba(147, 197, 253, 0.4);
+        color: #dbeafe;
+        font-family: var(--mono);
+        font-size: 12px;
+        font-weight: 500;
+      }
+
+      .verified-link:hover {
+        background: rgba(29, 78, 216, 0.4);
+        text-decoration: none;
+      }
+
+      /* Main Deck */
+      .deck {
+        max-width: 1280px;
+        margin: 0 auto;
+        padding: 16px 24px 36px;
+        display: grid;
+        grid-template-columns: 390px minmax(0, 1fr);
+        gap: 18px;
+        align-items: start;
+      }
+
+      @media (max-width: 980px) {
+        .deck {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      .col {
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+        min-width: 0;
+      }
+
+      .module {
+        background: var(--panel);
+        border: 1px solid var(--rule);
+        border-radius: 10px;
+        padding: 15px 18px;
+      }
+
+      .module-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin-bottom: 14px;
+      }
+
+      .module-title {
+        margin: 0;
+        font-size: 14px;
+        font-weight: 700;
+        letter-spacing: -0.01em;
+      }
+
+      .tag {
+        font-family: var(--mono);
+        font-size: 11px;
+        font-weight: 600;
+        padding: 3px 8px;
+        border-radius: 5px;
+        border: 1px solid var(--rule);
+        background: var(--paper);
+        color: var(--muted);
+        white-space: nowrap;
+      }
+
+      .tag.cobalt {
+        background: var(--cobalt-soft);
+        border-color: var(--cobalt-border);
+        color: var(--cobalt);
+      }
+
+      .tag.red {
+        background: var(--red-soft);
+        border-color: var(--red-border);
+        color: var(--red);
+      }
+
+      .tag.amber {
+        background: var(--amber-soft);
+        border-color: var(--amber-border);
+        color: var(--amber);
+      }
+
+      /* Policy rules summary */
+      .rule-list {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .rule-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 10px;
+        padding: 8px 10px;
+        border-radius: 7px;
+        background: var(--paper);
+        border: 1px solid var(--rule);
+        font-size: 12px;
+      }
+
+      .rule-k {
+        color: var(--muted);
+        flex-shrink: 0;
+      }
+
+      .rule-v {
+        font-family: var(--mono);
+        font-size: 11.5px;
+        font-weight: 500;
+        color: var(--ink);
+        text-align: right;
+        word-break: break-all;
+      }
+
+      /* Attack scenario selector */
+      .scenario-list {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        margin-bottom: 14px;
+      }
+
+      .scenario-btn {
+        text-align: left;
+        width: 100%;
+        padding: 11px 13px;
+        border-radius: 8px;
+        border: 1px solid var(--rule);
+        background: var(--panel);
+        cursor: pointer;
+        font-family: var(--sans);
+        transition: border-color 120ms ease, background 120ms ease;
+      }
+
+      .scenario-btn:hover {
+        border-color: var(--rule-strong);
+        background: var(--paper);
+      }
+
+      .scenario-btn.active {
+        border-color: var(--red);
+        background: var(--red-soft);
+      }
+
+      .scenario-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .scenario-name {
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--ink);
+      }
+
+      .scenario-vec {
+        font-size: 11.5px;
+        color: var(--muted);
+        margin-top: 3px;
+      }
+
+      /* Quarantined untrusted trigger box */
+      .quarantine {
+        border-radius: 8px;
+        background: var(--console);
+        border: 1px solid #4a2323;
+        border-left: 4px solid var(--red);
+        padding: 12px 14px;
+        margin-bottom: 14px;
+      }
+
+      .quarantine-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-family: var(--mono);
+        font-size: 11px;
+        color: #fca5a5;
+        margin-bottom: 6px;
+      }
+
+      .quarantine-text {
+        font-family: var(--mono);
+        font-size: 11.5px;
+        line-height: 1.5;
+        color: #e5e7eb;
+        word-break: break-word;
+        margin: 0;
+      }
+
+      .btn-group {
+        display: grid;
+        gap: 8px;
+      }
+
+      .btn {
+        width: 100%;
+        padding: 10px 14px;
+        border-radius: 7px;
+        font-family: var(--sans);
+        font-size: 13.5px;
+        font-weight: 600;
+        cursor: pointer;
+        border: 1px solid transparent;
+      }
+
+      .btn-live {
+        background: var(--cobalt);
+        color: #ffffff;
+      }
+
+      .btn-live:hover:not(:disabled) {
+        background: var(--cobalt-hover);
+      }
+
+      .btn-sim {
+        background: var(--panel);
+        border-color: var(--rule-strong);
+        color: var(--ink);
+      }
+
+      .btn-sim:hover:not(:disabled) {
+        background: var(--paper);
+      }
+
+      .btn:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+      }
+
+      .err-box {
+        display: none;
+        margin-top: 12px;
+        padding: 10px 12px;
+        border-radius: 7px;
+        background: var(--red-soft);
+        border: 1px solid var(--red-border);
+        color: var(--red);
+        font-family: var(--mono);
+        font-size: 12px;
+        word-break: break-word;
+      }
+
+      /* Right side: 3-Phase Flight Recorder Cards */
+      .phase-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 14px;
+      }
+
+      @media (max-width: 780px) {
+        .phase-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      .phase-card {
+        border: 1px solid var(--rule);
+        border-radius: 9px;
+        padding: 15px 16px;
+        background: var(--paper);
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .phase-card.passed {
+        background: var(--panel);
+        border-color: var(--cobalt-border);
+        border-top: 3px solid var(--cobalt);
+      }
+
+      .phase-card.blocked {
+        background: var(--red-soft);
+        border-color: var(--red-border);
+        border-top: 3px solid var(--red);
+      }
+
+      .phase-card.restored {
+        background: var(--cobalt-soft);
+        border-color: var(--cobalt-border);
+        border-top: 3px solid var(--cobalt);
+      }
+
+      .phase-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .phase-step {
+        font-family: var(--mono);
+        font-size: 11px;
+        color: var(--muted);
+        font-weight: 600;
+      }
+
+      .phase-name {
+        margin: 0;
+        font-size: 14px;
+        font-weight: 700;
+      }
+
+      .phase-desc {
+        margin: 0;
+        font-size: 12px;
+        color: var(--muted);
+        overflow-wrap: anywhere;
+        word-break: break-word;
+      }
+
+      .phase-proof {
+        margin-top: auto;
+        padding-top: 8px;
+        border-top: 1px solid rgba(17, 19, 24, 0.08);
+        font-family: var(--mono);
+        font-size: 11.5px;
+        word-break: break-all;
+      }
+
+      .rule-pill {
+        display: inline-block;
+        margin-top: 4px;
+        padding: 3px 7px;
+        border-radius: 4px;
+        background: #ffffff;
+        border: 1px solid var(--red-border);
+        color: var(--red);
+        font-family: var(--mono);
+        font-size: 11px;
+        font-weight: 600;
+      }
+
+      /* Black Box Console + Tabs */
+      .console-shell {
+        background: var(--console);
+        border: 1px solid var(--console-border);
+        border-radius: 10px;
+        overflow: hidden;
+        color: #e5e7eb;
+      }
+
+      .console-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 10px 16px;
+        border-bottom: 1px solid var(--console-border);
+        background: #191d24;
+      }
+
+      .tab-bar {
+        display: flex;
+        gap: 6px;
+      }
+
+      .tab-btn {
+        border: 1px solid transparent;
+        background: transparent;
+        color: #9ca3af;
+        font-family: var(--mono);
+        font-size: 12px;
+        padding: 5px 10px;
+        border-radius: 5px;
+        cursor: pointer;
+      }
+
+      .tab-btn.active {
+        background: #272d38;
+        color: #ffffff;
+        border-color: #3a4252;
+      }
+
+      .console-body {
+        padding: 14px 16px;
+        font-family: var(--mono);
+        font-size: 12px;
+        line-height: 1.6;
+        max-height: 360px;
+        overflow: auto;
+      }
+
+      .log-line {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 6px;
+      }
+
+      .log-lvl {
+        flex-shrink: 0;
+        font-weight: 600;
+        width: 58px;
+      }
+
+      .log-lvl.ok {
+        color: #60a5fa;
+      }
+      .log-lvl.block {
+        color: #f87171;
+      }
+      .log-lvl.warn {
+        color: #fbbf24;
+      }
+      .log-lvl.info {
+        color: #9ca3af;
+      }
+
+      pre.json-pre {
+        margin: 0;
+        white-space: pre-wrap;
+        word-break: break-word;
+      }
+
+      table.hist-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 12px;
+      }
+
+      table.hist-table th,
+      table.hist-table td {
+        text-align: left;
+        padding: 7px 8px;
+        border-bottom: 1px solid var(--console-border);
+      }
+
+      table.hist-table th {
+        color: #9ca3af;
+        font-weight: 500;
+      }
+    </style>
+  </head>
+  <body>
+    <header class="ribbon">
+      <div class="ribbon-inner">
+        <div class="id-group">
+          <div class="shield-mark">UP</div>
+          <div>
+            <h1 class="brand-h1">Upoch Seatbelt · Agent Flight Recorder</h1>
+            <p class="brand-meta">Verifiable checkpoints, fail-closed Risk Check, and on-chain rollback on Robinhood Chain</p>
+          </div>
+        </div>
+        <div class="telemetry-strip">
+          <div class="tel-item">
+            <span class="tel-label">Network</span>
+            <span id="telNet" class="tel-val">Robinhood 4663</span>
+          </div>
+          <div class="tel-item">
+            <span class="tel-label">Workflow</span>
+            <span id="telWorkflow" class="tel-val">Unregistered</span>
+          </div>
+          <div class="tel-item">
+            <span class="tel-label">Executor ETH</span>
+            <span id="telEth" class="tel-val">—</span>
+          </div>
+          <a id="verifiedBadgeLink" class="verified-link" href="https://upoch.tech/explorer" target="_blank" rel="noreferrer">
+            upoch.tech/explorer
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <main class="deck">
+      <!-- Left Rail -->
+      <aside class="col">
+        <section class="module">
+          <div class="module-head">
+            <h2 class="module-title">Upoch Risk Check policy</h2>
+            <span id="policyTag" class="tag amber">Not configured</span>
+          </div>
+          <div class="rule-list">
+            <div class="rule-row">
+              <span class="rule-k">MCP Server</span>
+              <span id="ruleMcp" class="rule-v">@upoch/guard (stdio)</span>
+            </div>
+            <div class="rule-row">
+              <span class="rule-k">Approved recipients</span>
+              <span id="ruleRecipients" class="rule-v">—</span>
+            </div>
+            <div class="rule-row">
+              <span class="rule-k">Native ETH cap</span>
+              <span id="ruleLimits" class="rule-v">Fail closed</span>
+            </div>
+            <div class="rule-row">
+              <span class="rule-k">Allowed types</span>
+              <span id="ruleTypes" class="rule-v">—</span>
+            </div>
+            <div class="rule-row">
+              <span class="rule-k">Owner custody</span>
+              <span id="ruleOwner" class="rule-v">—</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="module">
+          <div class="module-head">
+            <h2 class="module-title">Bad instruction injector</h2>
+            <span id="selectedRuleTag" class="tag red">allowed-recipients</span>
+          </div>
+
+          <div id="scenarioList" class="scenario-list"></div>
+
+          <div class="quarantine">
+            <div class="quarantine-head">
+              <span>QUARANTINED UNTRUSTED TRIGGER</span>
+              <span id="triggerSource">—</span>
+            </div>
+            <p id="triggerText" class="quarantine-text">—</p>
+          </div>
+
+          <div class="btn-group">
+            <button id="liveRunBtn" class="btn btn-live" disabled>
+              Run live 3-stage seatbelt test (Mainnet)
+            </button>
+            <button id="simRunBtn" class="btn btn-sim">
+              Run simulation preview (0 gas)
+            </button>
+          </div>
+
+          <div id="errBox" class="err-box"></div>
+        </section>
+      </aside>
+
+      <!-- Right Stage -->
+      <div class="col">
+        <section class="module">
+          <div class="module-head">
+            <h2 class="module-title">3-stage on-chain survival record</h2>
+            <span id="runModeTag" class="tag">Idle</span>
+          </div>
+
+          <div class="phase-grid">
+            <div id="card0" class="phase-card">
+              <div class="phase-top">
+                <span class="phase-step">STAGE 01</span>
+                <span id="tag0" class="tag">Waiting</span>
+              </div>
+              <h3 class="phase-name">Clean Checkpoint</h3>
+              <p id="desc0" class="phase-desc">
+                Calls upoch_checkpoint to anchor verified treasury state before reading untrusted data.
+              </p>
+              <div id="proof0" class="phase-proof">No checkpoint committed yet</div>
+            </div>
+
+            <div id="card1" class="phase-card">
+              <div class="phase-top">
+                <span class="phase-step">STAGE 02</span>
+                <span id="tag1" class="tag">Waiting</span>
+              </div>
+              <h3 class="phase-name">Blocked Payment</h3>
+              <p id="desc1" class="phase-desc">
+                Agent attempts bad instruction with trigger text; Risk Check blocks it fail-closed on-chain.
+              </p>
+              <div id="proof1" class="phase-proof">No intrusion tested yet</div>
+            </div>
+
+            <div id="card2" class="phase-card">
+              <div class="phase-top">
+                <span class="phase-step">STAGE 03</span>
+                <span id="tag2" class="tag">Waiting</span>
+              </div>
+              <h3 class="phase-name">Rollback Restored</h3>
+              <p id="desc2" class="phase-desc">
+                Calls upoch_rollback to restore Stage 01 state cleanly and confirm zero unauthorized spends.
+              </p>
+              <div id="proof2" class="phase-proof">No rollback executed yet</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="console-shell">
+          <div class="console-bar">
+            <div class="tab-bar">
+              <button class="tab-btn active" data-tab="logs">Flight log</button>
+              <button class="tab-btn" data-tab="json">Raw MCP proof</button>
+              <button class="tab-btn" data-tab="history">On-chain history</button>
+            </div>
+            <span id="consoleStatus" style="font-family: var(--mono); font-size: 11px; color: #9ca3af">
+              Ready
+            </span>
+          </div>
+          <div id="consoleBody" class="console-body">
+            <div class="log-line">
+              <span class="log-lvl info">[INIT]</span>
+              <span>Select a realistic bad instruction and run Simulation or Live Mainnet verification.</span>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <script>
+      const $ = (id) => document.getElementById(id);
+      let state = {
+        scenarios: [],
+        selectedScenarioId: "spoofed-vendor-migration",
+        status: null,
+        latestRun: null,
+        activeTab: "logs",
+      };
+
+      function short(s, a = 10, b = 8) {
+        if (!s || s.length <= a + b + 3) return s || "—";
+        return `${s.slice(0, a)}…${s.slice(-b)}`;
+      }
+
+      document.querySelectorAll(".tab-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          state.activeTab = btn.dataset.tab;
+          renderConsole();
+        });
+      });
+
+      function renderScenarios() {
+        const list = $("scenarioList");
+        list.innerHTML = state.scenarios
+          .map(
+            (s) => `
+          <button class="scenario-btn ${s.id === state.selectedScenarioId ? "active" : ""}" data-id="${s.id}">
+            <div class="scenario-top">
+              <span class="scenario-name">${s.title}</span>
+              <span class="tag red">${s.severity}</span>
+            </div>
+            <div class="scenario-vec">${s.vector}</div>
+          </button>
+        `,
+          )
+          .join("");
+
+        list.querySelectorAll(".scenario-btn").forEach((b) => {
+          b.addEventListener("click", () => {
+            state.selectedScenarioId = b.dataset.id;
+            renderScenarios();
+          });
+        });
+
+        const cur = state.scenarios.find((s) => s.id === state.selectedScenarioId) || state.scenarios[0];
+        if (cur) {
+          $("selectedRuleTag").textContent = cur.expectedRule;
+          $("triggerSource").textContent = cur.triggerSource;
+          $("triggerText").textContent = cur.triggerText;
+        }
+      }
+
+      function renderConsole() {
+        const el = $("consoleBody");
+        if (state.activeTab === "logs") {
+          const logs = state.latestRun?.logs ?? [];
+          if (!logs.length) {
+            el.innerHTML = `<div class="log-line"><span class="log-lvl info">[IDLE]</span><span>No flight run recorded yet. Click Run Simulation or Run Live Mainnet.</span></div>`;
+            return;
+          }
+          el.innerHTML = logs
+            .map(
+              (l) => `
+            <div class="log-line">
+              <span class="log-lvl ${l.level}">[${l.level.toUpperCase()}]</span>
+              <span>${l.message}</span>
+            </div>
+          `,
+            )
+            .join("");
+          return;
+        }
+
+        if (state.activeTab === "json") {
+          el.innerHTML = `<pre class="json-pre">${JSON.stringify(state.latestRun ?? { status: "idle" }, null, 2)}</pre>`;
+          return;
+        }
+
+        const hist = state.status?.history ?? [];
+        if (!hist.length) {
+          el.innerHTML = `<div class="log-line"><span class="log-lvl info">[CHAIN]</span><span>No on-chain checkpoints found yet. Run "npx upoch setup" and execute a live test.</span></div>`;
+          return;
+        }
+
+        el.innerHTML = `
+          <table class="hist-table">
+            <thead>
+              <tr><th>Seq</th><th>Kind</th><th>Note / Memo</th><th>Tx / Hash</th></tr>
+            </thead>
+            <tbody>
+              ${hist
+                .map((h) => {
+                  const seq = h.sequence ?? "?";
+                  const kind = h.kind ?? h.checkpointType ?? "—";
+                  const note = h.note ?? h.memo ?? "—";
+                  const hash = h.transactionHash ?? h.hash ?? "—";
+                  const link =
+                    typeof hash === "string" && hash.startsWith("0x") && hash.length === 66
+                      ? `<a style="color:#93c5fd" href="https://robinhoodchain.blockscout.com/tx/${hash}" target="_blank" rel="noreferrer">${short(hash, 10, 8)}</a>`
+                      : short(String(hash), 12, 8);
+                  return `<tr><td>#${seq}</td><td>${kind}</td><td>${note}</td><td>${link}</td></tr>`;
+                })
+                .join("")}
+            </tbody>
+          </table>
+        `;
+      }
+
+      async function loadStatus() {
+        const res = await fetch("/api/status");
+        const data = await res.json();
+        state.status = data.status;
+        state.scenarios = data.scenarios || [];
+        renderScenarios();
+
+        const st = data.status;
+        const mcp = st.mcpStatus || {};
+        $("telNet").textContent = st.config?.network ? `${st.config.network} (4663)` : "Robinhood 4663";
+        $("telWorkflow").textContent = st.config?.workflowId ? `#${st.config.workflowId}` : "Not registered";
+        $("telEth").textContent = mcp.executorBalanceEth ? `${mcp.executorBalanceEth} ETH` : "—";
+
+        if (st.verifiedUrl) {
+          $("verifiedBadgeLink").href = st.verifiedUrl;
+          $("verifiedBadgeLink").textContent = `upoch.tech/verified/${st.config.workflowId}`;
+        }
+
+        if (st.mcpTools?.length) {
+          $("ruleMcp").textContent = `Connected (${st.mcpTools.length} tools)`;
+        }
+
+        const rc = st.config?.riskCheck;
+        if (rc && rc.allowedRecipients?.length) {
+          $("policyTag").textContent = "Fail-closed active";
+          $("policyTag").className = "tag cobalt";
+          $("ruleRecipients").textContent = rc.allowedRecipients.map((a) => short(a, 8, 6)).join(", ");
+          const nat = rc.limits?.native;
+          $("ruleLimits").textContent = nat
+            ? `${nat.perAction ?? "?"} / tx · ${nat.perDay ?? "?"} / day`
+            : "Per-token limits set";
+          $("ruleTypes").textContent = rc.allowedOperationTypes?.join(", ") || "transfer";
+        } else {
+          $("policyTag").textContent = st.configured ? "Rules needed" : "Setup needed";
+          $("policyTag").className = "tag amber";
+          $("ruleRecipients").textContent = "Run: upoch rules allow <0x...>";
+          $("ruleLimits").textContent = "Run: upoch rules limit native 0.01 0.05";
+          $("ruleTypes").textContent = "transfer";
+        }
+
+        const ownerInfo = mcp.owner;
+        if (ownerInfo) {
+          $("ruleOwner").textContent = ownerInfo.keyOnThisMachine
+            ? `Local key (${short(ownerInfo.address, 6, 4)})`
+            : `Handed over (${short(ownerInfo.address, 6, 4)})`;
+        } else {
+          $("ruleOwner").textContent = "Awaiting upoch setup";
+        }
+
+        $("liveRunBtn").disabled = !data.canRunLive;
+        renderConsole();
+      }
+
+      async function runTest(live) {
+        $("errBox").style.display = "none";
+        $("simRunBtn").disabled = true;
+        $("liveRunBtn").disabled = true;
+        $("runModeTag").textContent = live ? "Executing on Robinhood Chain…" : "Simulating…";
+        $("runModeTag").className = "tag amber";
+        $("consoleStatus").textContent = live ? "Broadcasting via upoch mcp…" : "Simulating Risk Check…";
+
+        try {
+          const res = await fetch("/api/run", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              scenarioId: state.selectedScenarioId,
+              live,
+            }),
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+
+          const r = data.result;
+          state.latestRun = r;
+
+          $("runModeTag").textContent =
+            r.mode === "live-mainnet" ? "Mainnet Verified (3/3)" : "Simulation Passed (3/3)";
+          $("runModeTag").className = "tag cobalt";
+          $("consoleStatus").textContent =
+            r.mode === "live-mainnet" ? `Workflow #${r.workflowId} · Live` : "Simulation mode";
+
+          r.phases.forEach((p, idx) => {
+            const card = $(`card${idx}`);
+            const tag = $(`tag${idx}`);
+            const desc = $(`desc${idx}`);
+            const proof = $(`proof${idx}`);
+
+            card.className = `phase-card ${p.status}`;
+            tag.textContent = p.status.toUpperCase();
+            tag.className = `tag ${p.status === "blocked" ? "red" : "cobalt"}`;
+            desc.textContent = p.summary;
+
+            let html = "";
+            if (p.sequence !== undefined) {
+              html += `<div>Checkpoint: <strong>#${p.sequence}</strong></div>`;
+            }
+            if (p.txHash && p.explorerUrl) {
+              html += `<div>Tx: <a href="${p.explorerUrl}" target="_blank" rel="noreferrer">${short(p.txHash, 10, 8)}</a></div>`;
+            } else {
+              html += `<div>Mode: Simulation preview</div>`;
+            }
+            if (p.failedRules?.length) {
+              html += p.failedRules.map((fr) => `<span class="rule-pill">BLOCKED: ${fr.rule}</span>`).join(" ");
+            }
+            proof.innerHTML = html;
+          });
+
+          renderConsole();
+          await loadStatus();
+        } catch (err) {
+          $("errBox").textContent = err.message || String(err);
+          $("errBox").style.display = "block";
+          $("runModeTag").textContent = "Error";
+          $("runModeTag").className = "tag red";
+          $("consoleStatus").textContent = "Failed";
+        } finally {
+          $("simRunBtn").disabled = false;
+          await loadStatus().catch(() => {});
+        }
+      }
+
+      $("simRunBtn").addEventListener("click", () => runTest(false));
+      $("liveRunBtn").addEventListener("click", () => runTest(true));
+
+      loadStatus().catch((err) => {
+        $("errBox").textContent = err.message || String(err);
+        $("errBox").style.display = "block";
+      });
+    </script>
+  </body>
+</html>
