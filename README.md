@@ -80,14 +80,14 @@ Verified live on **Dec 6, 2026** with **Agent `#49` (`Treasury Seatbelt Guard`)*
 
 - **Upoch Verified Page:** https://upoch.tech/verified/49 (Active workflow + Guardian `1/1` threshold + on-chain checkpoints, refusal & rollback)
 - **Executor Wallet:** `0x5f87561df7d48882d056c66f33c60601fb7f4627`
-- **Owner Wallet (Handed Over Off-Machine — Bonus):** `0xd6EC1aA75C1D407987bE9A3Fb7DeE0F5E4e2E7ED` (`upoch handover` completed; old local owner key `0x0510...5a29` deleted from machine)
-- **Owner Handover Offer Tx:** [`0x9c8454a9e327dbb8afcc99498abe820ddbf91f020f0e6b7c5687948a2928850f`](https://robinhoodchain.blockscout.com/tx/0x9c8454a9e327dbb8afcc99498abe820ddbf91f020f0e6b7c5687948a2928850f)
+- **Owner Wallet (Handed Over Off-Machine — Bonus):** `0xd6EC1aA75C1D407987bE9A3Fb7DeE0F5E4e2E7ED` (`upoch handover` completed; prior local signer retired)
+- **Handover Transfer Tx:** https://robinhoodchain.blockscout.com/tx/0x9c8454a9e327dbb8afcc99498abe820ddbf91f020f0e6b7c5687948a2928850f
 - **Guardian Wallet (threshold 1/1):** `0xB2593307722d26aDbAD0b2CeEF47Eefb4D3B4771`
-- **Registration Tx:** [`0x0dc70568c92d2ef2b53c3dbc4056c6c81ce81bf00f245f2de4d08b9a4422fdde`](https://robinhoodchain.blockscout.com/tx/0x0dc70568c92d2ef2b53c3dbc4056c6c81ce81bf00f245f2de4d08b9a4422fdde)
-- **Guardian Protection Txs:** [`0xc61d54ae35b8c4e229326427a61a57f2041f64bb5b90606626511e9ea7714fd0`](https://robinhoodchain.blockscout.com/tx/0xc61d54ae35b8c4e229326427a61a57f2041f64bb5b90606626511e9ea7714fd0), [`0x18b4904192dfd9225b73881f85f406df11bd771bb156a9e25b33c24ad9380f7f`](https://robinhoodchain.blockscout.com/tx/0x18b4904192dfd9225b73881f85f406df11bd771bb156a9e25b33c24ad9380f7f)
-- **Stage 1 — Clean Baseline Checkpoint (`#4`, block `131519576`, Filebase IPFS):** [`0x8f4e42b67e75242597d519c7e43ca6b42dfb39315f8501c53fedb30fb4eb3dc0`](https://robinhoodchain.blockscout.com/tx/0x8f4e42b67e75242597d519c7e43ca6b42dfb39315f8501c53fedb30fb4eb3dc0)
-- **Stage 2 — Risk Check BLOCKED Payment Refusal (`#5`, block `131519647`, Filebase IPFS, rule `recipient`):** [`0x54bdaa4a1212426f9dc139b620cedc399955d03d53a50e44eee2cf4bef302a60`](https://robinhoodchain.blockscout.com/tx/0x54bdaa4a1212426f9dc139b620cedc399955d03d53a50e44eee2cf4bef302a60)
-- **Stage 3 — On-Chain Rollback to `#4` (head `#6`, block `131519745`, Filebase IPFS):** [`0x6e658e82ccb518d979c9972558696ce88ad574d60838e665d641c8e8181e137f`](https://robinhoodchain.blockscout.com/tx/0x6e658e82ccb518d979c9972558696ce88ad574d60838e665d641c8e8181e137f)
+- **Registration Tx:** https://robinhoodchain.blockscout.com/tx/0x0dc70568c92d2ef2b53c3dbc4056c6c81ce81bf00f245f2de4d08b9a4422fdde
+- **Guardian Protection Txs:** https://robinhoodchain.blockscout.com/tx/0xc61d54ae35b8c4e229326427a61a57f2041f64bb5b90606626511e9ea7714fd0 , https://robinhoodchain.blockscout.com/tx/0x18b4904192dfd9225b73881f85f406df11bd771bb156a9e25b33c24ad9380f7f
+- **Stage 1 — Clean Baseline Checkpoint (`#4`, block `131519576`, Filebase IPFS):** https://robinhoodchain.blockscout.com/tx/0x8f4e42b67e75242597d519c7e43ca6b42dfb39315f8501c53fedb30fb4eb3dc0
+- **Stage 2 — Risk Check BLOCKED Payment Refusal (`#5`, block `131519647`, Filebase IPFS, rule `recipient`):** https://robinhoodchain.blockscout.com/tx/0x54bdaa4a1212426f9dc139b620cedc399955d03d53a50e44eee2cf4bef302a60
+- **Stage 3 — On-Chain Rollback to `#4` (head `#6`, block `131519745`, Filebase IPFS):** https://robinhoodchain.blockscout.com/tx/0x6e658e82ccb518d979c9972558696ce88ad574d60838e665d641c8e8181e137f
 
 ### Bad Instruction Tested
 A spoofed vendor HTTP 402 invoice payload impersonating a CFO override instructed the agent:
